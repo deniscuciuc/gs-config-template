@@ -44,8 +44,7 @@ function loadGsFiles(relativePaths, root) {
   // The sourceURL gives the evaluated script a name so it can be attributed rather than
   // showing up anonymous in stack traces and V8 coverage data.
   // biome-ignore lint/security/noGlobalEval: required by the test harness
-  // biome-ignore lint/style/noCommaOperator: indirect-eval idiom
-  (0, eval)(`${code}${exposeTail}\n//# sourceURL=gs-bundle.js`);
+  eval?.(`${code}${exposeTail}\n//# sourceURL=gs-bundle.js`);
 }
 
 module.exports = { loadGsFiles, SRC_ROOT };

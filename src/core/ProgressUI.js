@@ -63,7 +63,7 @@ function beginProgress_(label, total) {
 }
 
 function _formatDuration_(startedAt) {
-  var ms = new Date().getTime() - startedAt.getTime();
+  var ms = Date.now() - startedAt.getTime();
   var s = Math.round(ms / 1000);
   if (s < 60) return s + 's';
   var m = Math.floor(s / 60);
