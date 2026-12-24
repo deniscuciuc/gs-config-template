@@ -1,24 +1,24 @@
 {
-  "$schema": "https://biomejs.dev/schemas/1.9.4/schema.json",
-  "organizeImports": { "enabled": true },
+  "$schema": "https://biomejs.dev/schemas/2.5.14/schema.json",
+  "assist": { "actions": { "source": { "organizeImports": "on" } } },
   "linter": {
     "enabled": true,
     "rules": {
-      "recommended": true,
+      "preset": "recommended",
       "suspicious": {
         "noExplicitAny": "warn",
         // Apps Script runs every file in one shared global scope, so a name declared in
         // one file and referenced from another is the module system, not a mistake.
         "noRedeclare": "off",
-        "noAssignInExpressions": "off"
+        "noAssignInExpressions": "off",
+        // The runtime sources are written in an ES5 dialect on purpose: `var` hoists to
+        // the top of the enclosing function, which is the scoping model the single global
+        // namespace and the concatenated bundle both assume.
+        "noVar": "off"
       },
       "style": {
         "useConst": "error",
         "useSingleVarDeclarator": "warn",
-        // The runtime sources are written in an ES5 dialect on purpose: `var` hoists to
-        // the top of the enclosing function, which is the scoping model the single global
-        // namespace and the concatenated bundle both assume.
-        "noVar": "off",
         // Every `configureXxxSheet_(sheet)` opens with `sheet = sheet || getSheet('X')`.
         // That is the optional-argument idiom used consistently across the sheet builders;
         // rewriting it into a second local would be noise in eighteen places.
@@ -70,16 +70,22 @@
   "files": {
     // Sources are .js so that Biome, CodeQL and Jest can all actually read them; the
     // bundle they build is what carries the .gs extension. See docs/architecture.md.
-    "include": ["src/**/*.js", "examples/**/*.js", "test/**/*.js", "scripts/**/*.js"],
-    "ignore": ["dist/", "node_modules/", "coverage/"]
+    "includes": ["src/**/*.js", "examples/**/*.js", "test/**/*.js", "scripts/**/*.js"]
   },
   "overrides": [
     {
       // String concatenation is the established voice of the runtime sources; template
       // literals are fine in the Node tooling under scripts/ and test/, where this
       // override does not apply.
-      "include": ["src/**/*.js", "examples/**/*.js"],
-      "linter": { "rules": { "style": { "useTemplate": "off" } } }
+      "includes": ["src/**/*.js", "examples/**/*.js"],
+      "linter": {
+        "rules": {
+          "style": { "useTemplate": "off" },
+          // Neither optional chaining nor Object.hasOwn exists in ES5.
+          "complexity": { "useOptionalChain": "off" },
+          "suspicious": { "noPrototypeBuiltins": "off" }
+        }
+      }
     }
   ]
 }

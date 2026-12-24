@@ -109,7 +109,7 @@ function setColumnWidths_(sheet, widths) {
 }
 
 function generateSheetItemId() {
-  var ts = new Date().getTime().toString(36);
+  var ts = Date.now().toString(36);
   var rand = Math.floor(Math.random() * 1e6).toString(36);
   var id = 'id_' + ts + '_' + rand;
   try {
